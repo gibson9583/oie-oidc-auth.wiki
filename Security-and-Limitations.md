@@ -6,7 +6,7 @@
 |---|---|
 | Stolen or forged ID token presented to the engine | Only a one-time ticket issued by the engine's own callback is a credential. A token handed to the login directly is refused without being examined. |
 | Authorization code injected into another user's session | `state` is bound to the sealed transaction cookie; PKCE binds the code to the verifier the engine created; the nonce binds the token to the attempt. |
-| Client secret exposure | Held only in the engine's database. Shown masked, never returned by the API, excluded from the audit event, sent to the provider over HTTP Basic. |
+| Client secret exposure | Held only in the engine's database, in the extension's own configuration group rather than the per-plugin slot that the Extensions page dumps raw and configuration exports carry. Shown masked, never returned by the API, excluded from the audit event, sent to the provider over HTTP Basic. |
 | Token replay | Ticket single-use; the token behind it is remembered for `max-token-age-seconds` plus the clock skew, the whole window in which it would still validate. |
 | Algorithm confusion | Asymmetric algorithms only; `none` and HMAC refused regardless of configuration. |
 | Local-account takeover by a provider username collision | Existing accounts are refused unless listed in `linked-accounts`; every SSO account is bound to `issuer#subject`. |

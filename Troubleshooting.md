@@ -29,6 +29,10 @@ curl -sk -H 'X-Requested-With: OpenIntegrationEngine' -H 'Accept: application/js
 # {"string":"{\"configured\":true,\"providerLabel\":\"Example SSO\",\"autoRedirect\":false}"}
 ```
 
+## Extensions → OIDC Authentication → Properties shows nothing
+
+Correct. That action dumps the engine's per-plugin properties slot, which this extension keeps empty on purpose: the policy lives in a configuration group of its own so the client secret is never shown raw. The settings tab is the only view of the policy.
+
 ## The tab is missing
 
 The tab is shown only when the engine lets the signed-in user read the policy. Holders of the RBAC admin role always can; other roles need `manageOIDC` granted explicitly. Without RBAC every user sees it.
