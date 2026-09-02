@@ -39,7 +39,7 @@ The browser never sees the ID token or the client secret. The engine does every 
 | Component | Version |
 |---|---|
 | Open Integration Engine | 4.6.0 |
-| OIE web administrator | a release that includes the engine-hosted sign-in card (the `oie-web-client` PR #55 line) |
+| OIE web administrator | 0.9.0 or newer |
 | Role-based access control extension | recommended; required for any role mapping and strongly advised before enabling provisioning |
 | Identity provider | any OpenID Connect provider with discovery and a confidential client |
 
