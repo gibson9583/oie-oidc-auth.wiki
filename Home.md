@@ -43,6 +43,4 @@ The browser never sees the ID token or the client secret. The engine does every 
 | Role-based access control extension | recommended; required for any role mapping and strongly advised before enabling provisioning |
 | Identity provider | any OpenID Connect provider with discovery and a confidential client |
 
-## Release
 
-Current release: **1.0.1**, a security release; upgrade from 1.0.0 as soon as possible and read [[Installation]] first. Changelog: [RELEASE-NOTES-1.0.1.md](https://github.com/gibson9583/oie-oidc-auth/blob/main/RELEASE-NOTES-1.0.1.md). Source, issues, and the README are in the [repository](https://github.com/gibson9583/oie-oidc-auth).
