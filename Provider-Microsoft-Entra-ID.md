@@ -24,7 +24,7 @@ Put a reminder in your calendar for the expiry date. When it lapses, sign-ins fa
 
 ## 3. Check the ID-token claims
 
-**Token configuration → Add optional claim → ID:** add `email` if you want provisioned users to have an email address (the `email` scope is requested by default). `preferred_username` and `name` are always present in v2.0 ID tokens.
+**Token configuration → Add optional claim → ID:** add `email` if you want provisioned users to have an email address. The policy requests the `email` scope by default, but Entra does not guarantee an `email` claim for every account. The default `profile` scope requests `preferred_username` and `name` in v2.0 ID tokens; verify the claims your tenant actually issues.
 
 ## 4. Roles
 
@@ -38,14 +38,14 @@ App roles appear in the ID token as `roles`, a list of the values assigned. Noth
 
 ### Option B: security groups
 
-**Token configuration → Add groups claim → Security groups**, and under *Customize token properties by type* tick **ID**. Entra emits group **object IDs** by default (names are available only for groups synchronised from on-premises AD), so the mappings use the IDs:
+**Token configuration → Add groups claim → Security groups**, and under *Customize token properties by type* tick **ID**. Entra emits group **object IDs** by default, so the most portable mappings use those IDs. Optional group-name formats depend on the group source and token configuration.
 
 ```
 roles.claim = groups
 roles.map   = 3f2a…-object-id=Administrator,9c1b…-object-id=Operator
 ```
 
-Users in more than 200 groups get an overage claim instead of the list; app roles avoid the problem.
+Users in more than 200 groups get an overage claim instead of the list. This extension does not query Microsoft Graph to expand an overage claim, so role resolution falls through to inference or the default; app roles avoid the problem.
 
 ## 5. The engine policy
 
@@ -89,6 +89,6 @@ Use the tenant ID rather than `common` or `organizations` in the discovery URL: 
 
 ## Notes
 
-- Entra's `sub` is pairwise per application. Linked accounts must use the `sub` the user gets **for this app**, which you can read from the token in the [jwt.ms](https://jwt.ms) debugger during a test sign-in, or from the engine log at `DEBUG`.
+- Entra's `sub` is pairwise per application. Linked accounts must use the `sub` the user gets **for this app**. Obtain an ID token issued to this application and inspect it with a trusted token viewer such as [jwt.ms](https://jwt.ms); the extension deliberately does not log the subject of an ordinary successful sign-in.
 - Entra advertises `client_secret_basic` alongside `client_secret_post`; the engine uses Basic.
-- Guest (B2B) users have a `preferred_username` in the form `name_domain#EXT#@tenant.onmicrosoft.com`; consider `email` as the username claim if guests will sign in.
+- Guest (B2B) users can have a `preferred_username` in the form `name_domain#EXT#@tenant.onmicrosoft.com`. The extension's username character set rejects `#`, so configure `email` or another claim that is present and uses the supported character set when guests will sign in.

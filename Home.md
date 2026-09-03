@@ -2,7 +2,7 @@
 
 Single sign-on for the [Open Integration Engine](https://github.com/OpenIntegrationEngine/engine) web administrator, through any OpenID Connect provider: Keycloak, Microsoft Entra ID, Okta, AWS Cognito, Auth0, and others.
 
-The extension runs **inside the engine**. It sends the browser to your identity provider, exchanges the returned code using the client secret, validates the ID token, creates or finds the matching engine user, assigns their role in the [role-based access control extension](https://github.com/gibson9583/oie-rbac), and signs them in through the engine's ordinary login path. Every session, audit event, and second factor is exactly what a password sign-in gets, under the real person's name.
+The extension runs **inside the engine**. It sends the browser to your identity provider, exchanges the returned code using the client secret, validates the ID token, creates or finds the matching engine user, assigns their role in the [role-based access control extension](https://github.com/diridium-com/role-based-access-control), and signs them in through the engine's ordinary login path. Every session, audit event, and second factor is exactly what a password sign-in gets, under the real person's name.
 
 **One place to configure.** Everything lives under **Settings → OIDC Authentication** in the web administrator, stored in the engine's own database. The web administrator itself holds no provider settings and no secret, so the same setup works in every deployment of it.
 
@@ -42,5 +42,3 @@ The browser never sees the ID token or the client secret. The engine does every 
 | OIE web administrator | 0.9.0 or newer |
 | Role-based access control extension | recommended; required for any role mapping and strongly advised before enabling provisioning |
 | Identity provider | any OpenID Connect provider with discovery and a confidential client |
-
-

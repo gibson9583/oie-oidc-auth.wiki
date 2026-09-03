@@ -4,7 +4,7 @@ How an ID token becomes an engine user, and how the provider's groups become eng
 
 ## From token to user
 
-1. **Username.** The value of `username-claim` (default `preferred_username`), with `username-prefix` in front of it if one is set.
+1. **Username.** The value of `username-claim` (default `preferred_username`) is trimmed, NFKC-normalized, and lower-cased, then `username-prefix` is added. The result must be 1–128 characters from `a-z 0-9 . _ @ + : -`.
 2. **Binding.** Every account that signs in through SSO is bound, permanently, to the token's `issuer#subject`. The binding is stored as the user preference `oidc.subject` on first sign-in and checked on every later one. A token whose subject does not match the account's binding is refused; the provider recycling a username for a different person cannot inherit the old account.
 3. **Existing accounts are refused** unless the operator has listed them in `linked-accounts`. A local administrator account called `admin` does not become reachable through SSO just because the provider has a user named `admin`.
 4. **Unknown accounts are created** only when `jit.enabled` is on. The token's email, name, and organization claims fill the profile.
@@ -52,7 +52,7 @@ Rules that always hold:
 
 This is the mistake behind almost every "roles are being ignored" report. The extension validates and reads the **ID token**, and most providers put group and role claims only in the **access token** unless told otherwise. A mapping that looks right then yields `roles.default` for everyone.
 
-Each provider guide shows exactly which switch adds the claim to the ID token. To see what the engine is reading, raise `org.openintegrationengine.plugins.oidc` to `DEBUG` in the engine's log4j configuration; every role decision then logs the claim name and the values it carried.
+Each provider guide shows exactly which switch adds the claim to the ID token. Raise `org.openintegrationengine.plugins.oidc` to `DEBUG` in the engine's log4j configuration when diagnosing it. A default-role decision logs the claim name and values it received, and an actual role change logs the assigned role. Decisions that leave an already-correct mapped role unchanged do not write a line.
 
 ### Nested claims
 
@@ -75,10 +75,10 @@ Removing a user at the provider is enforced at their next sign-in. It does not e
 
 | Situation | What happens |
 |---|---|
-| User removed at the provider | Next SSO sign-in fails at the provider. A local password on the account is refused while SSO is active. |
+| User removed at the provider | Next SSO sign-in fails at the provider. A local password on the account is refused while SSO is active, unless the account remains in `linked-accounts`. |
 | User's group removed at the provider | Next sign-in assigns `roles.default` (with `roles.sync` = `always`). |
 | User renamed at the provider | The engine account is renamed to match. |
-| Account deleted in the engine | With provisioning on, the next sign-in recreates it as a new account with `roles.default`. |
+| Account deleted in the engine | With provisioning on, the next sign-in recreates it and resolves its role from the current claims, mappings, inference setting, and default. |
 
 ## Multi-factor authentication
 

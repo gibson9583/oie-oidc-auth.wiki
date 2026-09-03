@@ -30,6 +30,8 @@ Open the application's **Sign On** tab → **OpenID Connect ID Token** → Edit:
 
 Save. Every group the user belongs to is now listed in the ID token under `groups`. Narrow the regex (for example `^oie-`) if users belong to many groups.
 
+The org authorization server returns this claim only when the authorization request includes the `groups` scope. The extension's default scopes do not include it, so add it to the engine policy below.
+
 ## 3. The engine policy
 
 | Field | Value |
@@ -39,6 +41,7 @@ Save. Every group the user belongs to is now listed in the ID token under `group
 | Client secret | from the same place |
 | Web administrator URL | `https://<web-administrator-url>` |
 | Sign-in button label | `Okta` |
+| Scopes | `openid profile email groups` |
 | Username claim | `preferred_username` (the Okta username, usually the email address) |
 | Email claim | `email` |
 | Name claim | `name` |
@@ -56,6 +59,7 @@ OIE_OIDC_CLIENT_ID=0oa…
 OIE_OIDC_CLIENT_SECRET=<client-secret>
 OIE_OIDC_WEB_ADMINISTRATOR_URL=https://oie.acme.com
 OIE_OIDC_PROVIDER_LABEL=Okta
+OIE_OIDC_SCOPES="openid profile email groups"
 OIE_OIDC_JIT_ENABLED=true
 OIE_OIDC_ROLES_CLAIM=groups
 OIE_OIDC_ROLES_MAP=oie-admins=Administrator,oie-operators=Operator

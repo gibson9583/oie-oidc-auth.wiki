@@ -2,7 +2,7 @@
 
 Everything is configured in the web administrator under **Settings → OIDC Authentication**. The policy is stored in the engine's database as the extension's plugin properties, so it survives restarts, rides database backups, and is carried by server-configuration exports and restores. There is no configuration file.
 
-The **client secret is encrypted with the engine's key** before it is stored. **Extensions → OIDC Authentication → Properties**, which dumps any plugin's stored properties raw, and a configuration export therefore show ciphertext for it. A secret stored in the clear, or one that another engine's key cannot decrypt, is refused until it is entered again here.
+The **client secret is encrypted with the engine's key** before it is stored. **Extensions → OIDC Authentication → Properties**, which dumps any plugin's stored properties raw, and a configuration export therefore show ciphertext for it. A secret stored in the clear, or one that another engine's key cannot decrypt, is refused at startup. Saving a 1.0.0 plaintext value through this tab seals it; ciphertext restored without its original engine key must be replaced.
 
 ![Settings → OIDC Authentication](images/settings-oidc-tab.png)
 
@@ -14,7 +14,7 @@ The **client secret is encrypted with the engine's key** before it is stored. **
 - **Test connection** fetches the discovery document and the signing keys for the values currently on the form and reports the issuer and how many keys could verify a token. It changes nothing and saves nothing.
 - The **redirect URI** to register at the provider is shown above the form as soon as the web administrator URL is entered. It is always `<web-administrator-url>/oidc/callback`.
 - A banner at the top reports two states the stored values cannot express: the engine **rejected** the policy at load (with the reason), or the **emergency switch** is set. Either way SSO is off, whatever the form shows.
-- Keys an operator has **pinned** with an environment variable are shown read-only and are left out of saves, so a pinned value can never be written into the stored policy by accident.
+- Keys an operator has **pinned** with an environment variable or system property are shown read-only and are left out of saves, so a pinned value can never be written into the stored policy by accident.
 
 The **client secret** is never returned by the engine. The field shows a mask once a secret is stored; saving the form with the mask untouched keeps the stored value. Type a new secret to replace it.
 
@@ -33,7 +33,7 @@ The **default role** and every **claim-to-role mapping** target are picked from 
 | `client-id` | | The client registered at the provider. |
 | `client-secret` | | Its secret. Stored in the engine, shown masked, never returned. |
 | `web-administrator-url` | | The address browsers open the web administrator at, for example `https://oie.example.org` or `https://host:8443/oie-webadmin`. HTTPS, or `localhost` over HTTP. No query, fragment, or credentials; a trailing slash is dropped. The redirect URI is this plus `/oidc/callback`. |
-| `scopes` | `openid profile email` | Space-separated scopes requested from the provider. `openid` is always included. |
+| `scopes` | `openid profile email` | Space- or comma-separated scopes requested from the provider. `openid` is always included. |
 
 ### Sign-in card
 
@@ -46,7 +46,7 @@ The **default role** and every **claim-to-role mapping** target are picked from 
 
 | Key | Default | Meaning |
 |---|---|---|
-| `username-claim` | `preferred_username` | The ID-token claim that becomes the engine username. See the provider guides for what each provider puts there. |
+| `username-claim` | `preferred_username` | The ID-token claim that becomes the engine username. Its value is NFKC-normalized and lower-cased before `username-prefix` is added; the result must use `a-z 0-9 . _ @ + : -` and be at most 128 characters. |
 | `allowed-algorithms` | `RS256,RS384,RS512,ES256,ES384,ES512` | Signature algorithms accepted. Symmetric algorithms and `none` are refused whatever this says. |
 | `clock-skew-seconds` | `60` | Tolerance applied to `exp`, `nbf`, and `iat`. |
 | `max-token-age-seconds` | `300` | A token issued longer ago than this is refused even if not yet expired. Also bounds how long a spent token is remembered. |
@@ -67,9 +67,9 @@ The **default role** and every **claim-to-role mapping** target are picked from 
 
 | Key | Default | Meaning |
 |---|---|---|
-| `roles.claim` | `groups` | The claim carrying group or role names. A dotted path reaches into nested claims (`realm_access.roles`, `resource_access.<client-id>.roles`); a claim whose literal name contains dots is matched first. **Must be in the ID token.** |
+| `roles.claim` | `groups` | The claim carrying group or role names. A dotted path reaches into nested claims (`realm_access.roles`, `resource_access.<client-id>.roles`); a claim whose literal name contains dots is matched first. Lists contribute one value per item. A scalar is split on commas, or on whitespace when it contains no comma. **Must be in the ID token.** |
 | `roles.map` | | `claim-value=RBAC role` pairs. First hit in claim order wins. |
-| `roles.default` | | Role for a user no mapping matched. Required when RBAC is installed. |
+| `roles.default` | | Role for a user no mapping matched. Required when OIDC is enabled and RBAC is installed, unless `roles.sync=never`. |
 | `roles.sync` | `always` | `always` re-evaluates the role at every sign-in; `jit-only` sets it at provisioning only; `never` leaves roles to administrators. |
 | `roles.infer` | `false` | With no mapping hit, a claim value that exactly names an existing RBAC role gets that role. Leave off unless the claim is curated: any matching value, `Administrator` included, grants the role. |
 

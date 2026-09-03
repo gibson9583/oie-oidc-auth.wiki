@@ -69,7 +69,7 @@ The user pool ID is the `<region>_<id>` value on the pool's overview page. The d
 
 ## Notes
 
-- Cognito's token endpoint requires the client secret over **HTTP Basic** for confidential clients. The engine authenticates that way, so no extra setting is needed.
+- Cognito's token endpoint supports `client_secret_basic` and `client_secret_post`. Its discovery metadata advertises Basic, which the engine prefers, so no extra setting is needed.
 - `name` is present only if the pool has the *name* standard attribute and the user has a value for it. Leave the name claim as is; a missing claim leaves the profile fields empty rather than failing the sign-in.
 - Group names are what the pool shows; precedence values in Cognito groups do not affect the mapping. The first mapping hit in the order the token lists the groups wins, so keep one engine-relevant group per user where possible.
 - Federated users (SAML or social providers through the pool) get usernames of the form `<provider>_<id>`; use `email` as the username claim for them.
