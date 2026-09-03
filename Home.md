@@ -40,7 +40,7 @@ The browser never sees the ID token or the client secret. The engine does every 
 |---|---|
 | Open Integration Engine | 4.6.0 |
 | OIE web administrator | 0.9.0 or newer |
-| Role-based access control extension | 1.1.3 or newer; required for any role mapping and strongly advised before enabling provisioning. Earlier releases let any role read every plugin's stored properties through the engine's generic properties endpoint. |
+| Role-based access control extension | recommended; required for any role mapping and strongly advised before enabling provisioning |
 | Identity provider | any OpenID Connect provider with discovery and a confidential client |
 
 ## Release

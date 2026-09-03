@@ -7,7 +7,7 @@ You need:
 - An **Open Integration Engine 4.6.0** installation you can restart.
 - The **OIE web administrator** deployed and reachable by browsers at a fixed address. Write that address down; it becomes the *web administrator URL* in the policy, and the redirect URI you register at the provider is built from it.
 - A **confidential client** at your identity provider, with a client ID and a client secret. The provider guides walk through creating one: [[Provider-Keycloak]], [[Provider-Microsoft-Entra-ID]], [[Provider-Okta]], [[Provider-AWS-Cognito]].
-- The **role-based access control (RBAC) extension**, 1.1.3 or newer, if you want provider groups to become engine roles. Install it first. Without RBAC the engine has no permission model, and any user this extension provisions holds full administrative access.
+- The **role-based access control (RBAC) extension**, if you want provider groups to become engine roles. Install it first. Without RBAC the engine has no permission model, and any user this extension provisions holds full administrative access.
 
 ## Get the extension
 
@@ -61,7 +61,7 @@ The **Settings → OIDC Authentication** tab appears only for users the engine l
 
 Copy the new zip over the old directory (or reinstall through the Administrator) and restart. Stored policy is kept; keys that are new in the release are merged in at their defaults.
 
-**From 1.0.0 to 1.0.1:** 1.0.0 stored the client secret in the clear, and 1.0.1 refuses it. SSO is off after the restart until the secret is entered again under **Settings → OIDC Authentication** and saved, after which it is stored encrypted. If the tab cannot be reached, set `OIE_OIDC_CLIENT_SECRET` in the engine's environment. Upgrade the RBAC extension to 1.1.3 at the same time; until then any role can read the (now encrypted) stored properties and rewrite the policy.
+**From 1.0.0 to 1.0.1:** 1.0.0 stored the client secret in the clear, and 1.0.1 refuses it. SSO is off after the restart until the secret is entered again under **Settings → OIDC Authentication** and saved, after which it is stored encrypted. If the tab cannot be reached, set `OIE_OIDC_CLIENT_SECRET` in the engine's environment.
 
 The policy is validated again on load. After an upgrade that adds required keys, the log may say `OIDC authentication is not configured: client-secret is required` until you open the tab and fill them in. The tab shows the rejection at the top so it is not mistaken for a working setup. Until it is fixed, the login card offers local sign-in only.
 
