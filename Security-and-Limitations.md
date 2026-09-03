@@ -6,7 +6,7 @@
 |---|---|
 | Stolen or forged ID token presented to the engine | Only a one-time ticket issued by the engine's own callback is a credential. A token handed to the login directly is refused without being examined. |
 | Authorization code injected into another user's session | `state` is bound to the sealed transaction cookie; PKCE binds the code to the verifier the engine created; the nonce binds the token to the attempt. |
-| Client secret exposure | Held only in the engine's database, in the extension's own configuration group rather than the per-plugin slot that the Extensions page dumps raw and configuration exports carry. Shown masked, never returned by the API, excluded from the audit event, sent to the provider over HTTP Basic. |
+| Client secret exposure | Encrypted with the engine's key before it is stored, so the raw plugin-properties view and configuration exports show ciphertext; a value that is not sealed or does not decrypt is refused. Shown masked in the tab, never returned by the extension's API, excluded from the audit event, sent to the provider over HTTP Basic. The engine's generic plugin-properties endpoints need the RBAC extension to be gated (`manageExtensions`); without RBAC every signed-in user is an administrator anyway. |
 | Token replay | Ticket single-use; the token behind it is remembered for `max-token-age-seconds` plus the clock skew, the whole window in which it would still validate. |
 | Algorithm confusion | Asymmetric algorithms only; `none` and HMAC refused regardless of configuration. |
 | Local-account takeover by a provider username collision | Existing accounts are refused unless listed in `linked-accounts`; every SSO account is bound to `issuer#subject`. |
@@ -33,6 +33,7 @@
 - **Replay protection is per engine process.** The memory of spent tokens is lost on restart and not shared between nodes; within `max-token-age-seconds` a captured token could be presented once per node. The nonce and single-use ticket are the primary defences.
 - **Deprovisioning takes effect at the next sign-in.** Open sessions are not ended, and engine accounts are not removed.
 - **A local password that begins `oidc:`** is routed to the SSO path and fails there. Self-inflicted and easily avoided.
+- **An export restored onto a different engine** carries the client secret encrypted under the exporting engine's key. Unless the keystore came along, the secret must be entered again in the tab; everything else restores as is.
 
 ## Reporting a security issue
 

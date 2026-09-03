@@ -1,8 +1,8 @@
 # Configuration
 
-Everything is configured in the web administrator under **Settings → OIDC Authentication**. The policy is stored in the engine's database, in a configuration group of the extension's own, so it survives restarts and rides normal database backups. There is no configuration file.
+Everything is configured in the web administrator under **Settings → OIDC Authentication**. The policy is stored in the engine's database as the extension's plugin properties, so it survives restarts, rides database backups, and is carried by server-configuration exports and restores. There is no configuration file.
 
-It is deliberately **not** kept in the engine's per-plugin properties slot. That slot is what **Extensions → (plugin) → Properties** dumps raw for any plugin, and what a server-configuration export carries, with no notion of which keys are secrets. For this extension that view shows *No properties*, and the client secret exists nowhere but masked in this tab.
+The **client secret is encrypted with the engine's key** before it is stored. **Extensions → OIDC Authentication → Properties**, which dumps any plugin's stored properties raw, and a configuration export therefore show ciphertext for it. A secret stored in the clear, or one that another engine's key cannot decrypt, is refused until it is entered again here.
 
 ![Settings → OIDC Authentication](images/settings-oidc-tab.png)
 

@@ -29,9 +29,13 @@ curl -sk -H 'X-Requested-With: OpenIntegrationEngine' -H 'Accept: application/js
 # {"string":"{\"configured\":true,\"providerLabel\":\"Example SSO\",\"autoRedirect\":false}"}
 ```
 
-## Extensions → OIDC Authentication → Properties shows nothing
+## Extensions → OIDC Authentication → Properties shows the policy
 
-Correct. That action dumps the engine's per-plugin properties slot, which this extension keeps empty on purpose: the policy lives in a configuration group of its own so the client secret is never shown raw. The settings tab is the only view of the policy.
+That action dumps any plugin's stored properties raw; it is read-only and it is the same data the settings tab edits. The client secret appears there as ciphertext beginning `enc:`, because it is encrypted with the engine's key before it is stored. Manage the policy in the settings tab.
+
+## The tab says the secret is stored unencrypted, or could not be decrypted
+
+The stored value was written in the clear (by a pre-release build, or by a raw write to the plugin properties) or was encrypted under another engine's key (a configuration export restored elsewhere). SSO stays off until the secret is entered again in the tab and saved.
 
 ## The tab is missing
 

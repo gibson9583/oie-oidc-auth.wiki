@@ -59,7 +59,7 @@ The **Settings → OIDC Authentication** tab appears only for users the engine l
 
 ## Upgrading
 
-Copy the new zip over the old directory (or reinstall through the Administrator) and restart. Stored policy is kept; keys that are new in the release take their defaults. A policy that a pre-release build saved in the engine's per-plugin properties slot is moved into the extension's own configuration group on first start, and the slot is emptied.
+Copy the new zip over the old directory (or reinstall through the Administrator) and restart. Stored policy is kept; keys that are new in the release are merged in at their defaults. A client secret that a pre-release build stored in the clear is refused until it is entered again in the tab, after which it is stored encrypted.
 
 The policy is validated again on load. After an upgrade that adds required keys, the log may say `OIDC authentication is not configured: client-secret is required` until you open the tab and fill them in. The tab shows the rejection at the top so it is not mistaken for a working setup. Until it is fixed, the login card offers local sign-in only.
 
