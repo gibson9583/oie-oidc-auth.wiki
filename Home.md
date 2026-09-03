@@ -40,9 +40,9 @@ The browser never sees the ID token or the client secret. The engine does every 
 |---|---|
 | Open Integration Engine | 4.6.0 |
 | OIE web administrator | 0.9.0 or newer |
-| Role-based access control extension | recommended; required for any role mapping and strongly advised before enabling provisioning |
+| Role-based access control extension | 1.1.3 or newer; required for any role mapping and strongly advised before enabling provisioning. Earlier releases let any role read every plugin's stored properties through the engine's generic properties endpoint. |
 | Identity provider | any OpenID Connect provider with discovery and a confidential client |
 
 ## Release
 
-Current release: **1.0.0**. The changelog is in [RELEASE-NOTES-1.0.0.md](https://github.com/gibson9583/oie-oidc-auth/blob/main/RELEASE-NOTES-1.0.0.md). Source, issues, and the README are in the [repository](https://github.com/gibson9583/oie-oidc-auth).
+Current release: **1.0.1**, a security release; upgrade from 1.0.0 as soon as possible and read [[Installation]] first. Changelog: [RELEASE-NOTES-1.0.1.md](https://github.com/gibson9583/oie-oidc-auth/blob/main/RELEASE-NOTES-1.0.1.md). Source, issues, and the README are in the [repository](https://github.com/gibson9583/oie-oidc-auth).
